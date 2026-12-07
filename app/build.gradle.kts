@@ -23,6 +23,7 @@ android {
         targetSdk = 36
         versionCode = 57
         versionName = "0.8.15"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -69,6 +70,8 @@ if (System.getenv("NEXORA_MAVEN_MIRROR") == "google") {
 dependencies {
     implementation("androidx.core:core:1.17.0")
     implementation("androidx.webkit:webkit:1.17.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("junit:junit:4.13.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     testImplementation("org.robolectric:robolectric:4.16.1")
