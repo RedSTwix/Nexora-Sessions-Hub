@@ -401,10 +401,26 @@ public final class BrowserActivity extends Activity {
         shield.setContentDescription("Assistente do site");
         shield.setOnClickListener(view -> { if (siteAssistant != null) siteAssistant.toggle(); });
         shield.setOnLongClickListener(view -> {
+            boolean blocked = BrowserPrivacyControls.blocksThirdPartyCookies(this);
+            boolean trackersBlocked = BrowserPrivacyControls.blocksAdvertisingTrackers(this);
+            int privacyMessage = privacySeed == null ? R.string.profile_privacy_legacy
+                    : privacyActive ? R.string.profile_privacy_active : R.string.profile_privacy_unavailable;
             new AlertDialog.Builder(this)
                 .setTitle(R.string.profile_privacy_title)
-                .setMessage(privacySeed == null ? R.string.profile_privacy_legacy
-                        : privacyActive ? R.string.profile_privacy_active : R.string.profile_privacy_unavailable)
+                .setMessage(getString(privacyMessage) + "\n\n" + getString(R.string.privacy_controls_summary)
+                        + "\n" + getString(blocked ? R.string.privacy_cookies_blocked : R.string.privacy_cookies_allowed)
+                        + "\n" + getString(trackersBlocked ? R.string.privacy_trackers_blocked : R.string.privacy_trackers_allowed))
+                .setNegativeButton(trackersBlocked ? R.string.privacy_allow_trackers : R.string.privacy_block_trackers,
+                        (dialog, which) -> {
+                            BrowserPrivacyControls.setBlockAdvertisingTrackers(this, !trackersBlocked);
+                            Toast.makeText(this, R.string.privacy_cookie_policy_changed, Toast.LENGTH_LONG).show();
+                        })
+                .setNeutralButton(blocked ? R.string.privacy_allow_cookies : R.string.privacy_block_cookies,
+                        (dialog, which) -> {
+                            BrowserPrivacyControls.setBlockThirdPartyCookies(this, !blocked);
+                            refreshCookiePolicy();
+                            Toast.makeText(this, R.string.privacy_cookie_policy_changed, Toast.LENGTH_LONG).show();
+                        })
                 .setPositiveButton("OK", null).show();
             return true;
         });
