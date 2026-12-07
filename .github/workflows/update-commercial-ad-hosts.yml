@@ -1,0 +1,47 @@
+name: Atualizar lista comercial de publicidade
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: commercial-ad-list-update
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validar atualizador
+        run: python3 -m unittest discover -s docs -p 'test_update_commercial_ad_hosts.py'
+      - name: Atualizar recorte comercial
+        run: python3 docs/update_commercial_ad_hosts.py
+      - name: Propor alteracoes para revisao
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=app/src/main/res/raw/commercial_ad_hosts.txt
+          git diff --check
+          if git diff --quiet -- "$target"; then
+            echo "Lista sem alteracoes."
+            exit 0
+          fi
+          pending=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/commercial-ad-hosts-"))] | length')
+          if [[ "$pending" != 0 ]]; then
+            echo "Ja existe proposta aguardando revisao."
+            exit 0
+          fi
+          branch="automation/commercial-ad-hosts-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- "$target"
+          git commit -m "chore: atualizar recorte comercial EasyList"
+          git push origin "$branch"
+          gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Atualizar lista comercial de publicidade" --body "Atualizacao automatica do recorte de dominios comerciais previamente revisados. Revisar o diff e executar CI antes do merge."
