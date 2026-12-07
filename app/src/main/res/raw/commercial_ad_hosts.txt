@@ -1,0 +1,31 @@
+# Commercial advertising hosts, conservative subset of EasyList
+# Source: https://github.com/easylist/easylist/blob/master/easylist/easylist_adservers.txt
+# Retrieved: 2026-12-06
+# Upstream text SHA-256: 03334481917cd1eed28dc0004803d1fe2ff15034634c2635f4cc970e6a413468
+# Copyright EasyList contributors. CC BY-SA 3.0 (or later).
+# License: https://easylist.to/pages/licence.html
+# https://creativecommons.org/licenses/by-sa/3.0/
+# Adaptation: selected explicit advertising hostnames from unconditional host rules.
+adexchangeclear.com
+adexchangecloud.com
+adexchangedirect.com
+adexchangegate.com
+adexchangeguru.com
+adexchangemachine.com
+adexchangeprediction.com
+adexchangerapid.com
+adexchangetracker.com
+adnetworkperformance.com
+adnxs.com
+adnxs.net
+ads.lemmatechnologies.com
+ads.samsung.com
+ads2550.bid
+adserverplus.com
+adserverpub.com
+adservicemedia.dk
+advertiserubyproximity.com
+advertiserurl.com
+advertiseserve.com
+advertising-cdn.com
+advertisingiq.com
