@@ -129,11 +129,18 @@ public final class BrowserActivity extends Activity {
             return;
         }
 
+        boolean accountFound = false;
         for (Account account : new AccountRepository(this).getAll()) {
             if (profileId.equals(account.id)) {
                 privacySeed = account.privacySeed;
+                accountFound = true;
                 break;
             }
+        }
+        if (!accountFound) {
+            Toast.makeText(this, "Perfil inexistente ou removido.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
         shortcuts = new SiteShortcutRepository(this, profileId);
         buildBrowser(profileName == null ? "Conta" : profileName, profileId);
@@ -200,7 +207,18 @@ public final class BrowserActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshCookiePolicy();
         if (profileIndicator != null) profileIndicator.startRefreshing();
+    }
+
+    @SuppressLint("RequiresFeature")
+    private void refreshCookiePolicy() {
+        if (webView != null) {
+            BrowserPrivacyControls.configureCookies(this, WebViewCompat.getProfile(webView).getCookieManager(), webView);
+        }
+        if (popupWebView != null) {
+            BrowserPrivacyControls.configureCookies(this, WebViewCompat.getProfile(popupWebView).getCookieManager(), popupWebView);
+        }
     }
 
     @Override
