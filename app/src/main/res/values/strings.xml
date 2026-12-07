@@ -2,8 +2,18 @@
 <resources>
     <string name="app_name">Nexora Sessions Hub</string>
     <string name="isolated_session_label">SESSÃO ISOLADA</string>
-    <string name="private_identity_label">SESSÃO · IDENTIDADE PRÓPRIA</string>
+    <string name="private_identity_label">SESSÃO · PRIVACIDADE PARCIAL</string>
     <string name="profile_privacy_title">Privacidade deste perfil</string>
+    <string name="privacy_controls_summary">Controles gerais: localização bloqueada, acesso a arquivos locais bloqueado. A instalação dos scripts não comprova a eficácia de todas as proteções.</string>
+    <string name="privacy_cookies_blocked">Cookies de terceiros: bloqueio solicitado para todos os perfis.</string>
+    <string name="privacy_cookies_allowed">Cookies de terceiros: permitidos para compatibilidade de login.</string>
+    <string name="privacy_allow_cookies">Permitir cookies de terceiros</string>
+    <string name="privacy_block_cookies">Bloquear cookies de terceiros</string>
+    <string name="privacy_cookie_policy_changed">Preferência geral atualizada. Recarregue a página se necessário.</string>
+    <string name="privacy_trackers_blocked">Publicidade e análise: lista limitada de bloqueio ativa.</string>
+    <string name="privacy_trackers_allowed">Publicidade e análise: bloqueio desativado.</string>
+    <string name="privacy_allow_trackers">Permitir publicidade</string>
+    <string name="privacy_block_trackers">Bloquear publicidade</string>
     <string name="profile_privacy_active">Proteção parcial ativa. Este perfil possui uma identidade própria, com variações por site em algumas informações gráficas, de áudio e de capacidade do navegador. As leituras WebRTC usam um endereço local fictício, estável para este perfil e site. A localização precisa está bloqueada.\n\nEm celulares, a identificação apresentada usa uma combinação fixa de Android e modelo gerado para este perfil, alinhada nos cabeçalhos e nas leituras JavaScript. A build real é omitida. WebView e a versão principal real do Chromium continuam identificados. Isso não emula o aparelho apresentado.\n\nO IP público da conexão e outras características continuam reais. A proteção não altera a rede nem garante ausência de vazamentos. Chamadas e outras conexões WebRTC podem deixar de funcionar.</string>
     <string name="profile_privacy_legacy">Este perfil já existia antes da proteção por identidade. Seus cookies e dados continuam isolados e seu comportamento foi preservado.\n\nA identidade própria é gerada somente ao criar uma nova conta.</string>
     <string name="profile_privacy_unavailable">Este perfil possui uma identidade salva, mas a versão atual do Android System WebView não permite aplicar a proteção antes dos scripts dos sites. Atualize o WebView.\n\nOs cookies e os dados do perfil continuam isolados. A proteção adicional só será ativada quando houver suporte.</string>
