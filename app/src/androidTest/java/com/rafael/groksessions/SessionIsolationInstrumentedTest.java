@@ -27,4 +27,55 @@ public class SessionIsolationInstrumentedTest {
         assertFalse(TrackerBlocklist.shouldBlock(false,false,"https","GET","ads.samsung.com"));
     }
 
+    private static final String URL = "https://nexora-isolation.invalid/";
+    private void ui(Runnable r) { InstrumentationRegistry.getInstrumentation().runOnMainSync(r); }
+    private void await(CountDownLatch l) throws InterruptedException {
+        assertTrue("WebView callback timeout",l.await(15,TimeUnit.SECONDS));
+    }
+    private WebView open(String name) throws InterruptedException {
+        AtomicReference<WebView> ref = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        ui(() -> {
+            WebView v = new WebView(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            WebViewCompat.setProfile(v,name);
+            v.getSettings().setJavaScriptEnabled(true);
+            v.getSettings().setDomStorageEnabled(true);
+            v.setWebViewClient(new WebViewClient() {
+                @Override public void onPageFinished(WebView view,String url) { done.countDown(); }
+            });
+            ref.set(v);
+            v.loadDataWithBaseURL(URL,"<html><body>Test</body></html>","text/html","UTF-8",null);
+        });
+        try { await(done); return ref.get(); }
+        catch (InterruptedException | AssertionError e) { close(ref.get()); throw e; }
+    }
+    private String eval(WebView v,String js) throws InterruptedException {
+        AtomicReference<String> ref = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        ui(() -> v.evaluateJavascript(js,value -> { ref.set(value); done.countDown(); }));
+        await(done); return ref.get();
+    }
+    private void close(WebView v) { if(v!=null) ui(v::destroy); }
+    @Test public void profilesKeepDataSeparate() throws Exception {
+        assertTrue(WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE));
+        String a="test_"+UUID.randomUUID(), b="test_"+UUID.randomUUID();
+        WebView x=null,y=null,z=null;
+        try {
+            x=open(a); y=open(b);
+            eval(x,"document.cookie='nexora_test=A; path=/; secure'; localStorage.setItem('test','A')");
+            assertEquals("\"nexora_test=A\"",eval(x,"document.cookie"));
+            assertEquals("\"\"",eval(y,"document.cookie"));
+            assertEquals("null",eval(y,"localStorage.getItem('test')"));
+            eval(y,"document.cookie='nexora_test=B; path=/; secure'; localStorage.setItem('test','B')");
+            assertEquals("\"nexora_test=A\"",eval(x,"document.cookie"));
+            assertEquals("\"nexora_test=B\"",eval(y,"document.cookie"));
+            assertEquals("\"A\"",eval(x,"localStorage.getItem('test')"));
+            assertEquals("\"B\"",eval(y,"localStorage.getItem('test')"));
+            z=open(a);
+            assertEquals("\"A\"",eval(z,"localStorage.getItem('test')"));
+        } finally {
+            close(z); close(y); close(x);
+            ui(() -> { ProfileStore.getInstance().deleteProfile(a); ProfileStore.getInstance().deleteProfile(b); });
+        }
+    }
 }
