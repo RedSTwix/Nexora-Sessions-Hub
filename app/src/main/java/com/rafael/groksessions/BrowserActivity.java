@@ -514,21 +514,17 @@ public final class BrowserActivity extends Activity {
 
     @SuppressLint({"RequiresFeature", "SetJavaScriptEnabled"})
     private void configureWebView(WebView view) {
+        TrackerBlocklist.loadCommercialHosts(this);
         WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        BrowserPrivacyControls.configurePermissions(settings);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            settings.setSafeBrowsingEnabled(true);
-        }
 
         boolean protectedView = ProfilePrivacy.apply(this, view, privacySeed);
         if (view == webView) {
@@ -538,8 +534,7 @@ public final class BrowserActivity extends Activity {
 
         Profile profile = WebViewCompat.getProfile(view);
         profileCookies = profile.getCookieManager();
-        profileCookies.setAcceptCookie(true);
-        profileCookies.setAcceptThirdPartyCookies(view, true);
+        BrowserPrivacyControls.configureCookies(this, profileCookies, view);
 
         view.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) ->
                 browserDownloads.download(view, url, userAgent, contentDisposition, mimeType));
@@ -556,6 +551,17 @@ public final class BrowserActivity extends Activity {
         });
 
         view.setWebViewClient(new WebViewClient() {
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView source, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (TrackerBlocklist.shouldBlock(BrowserPrivacyControls.blocksAdvertisingTrackers(BrowserActivity.this),
+                        request.isForMainFrame(), url.getScheme(), request.getMethod(), url.getHost())) {
+                    return new android.webkit.WebResourceResponse("text/plain", "UTF-8", 204, "No Content",
+                            java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                return super.shouldInterceptRequest(source, request);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView webView, String url) {
                 return handleNavigation(Uri.parse(url));
